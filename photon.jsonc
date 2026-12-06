@@ -1,0 +1,16 @@
+{
+  "$schema": "https://photon.codes/schema/template/v1.json",
+  "specVersion": 1,
+  "compatibilityDate": "2026-10-13",
+  "name": "review4-image-e2e",
+  "version": "0.1.0",
+  "title": "Registry image e2e",
+  "description": "Test fixture for photon-comm/template-registry#4: a thin template that runs a digest-pinned image on Railway.",
+  "license": "Apache-2.0",
+  
+  "channels": [{ "type": "imessage" }],
+  "delivery": { "type": "webhook", "path": "/webhook", "signature": "standard-webhooks" },
+  "hosts": {
+    "railway": { "build": { "type": "image", "image": "node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f" } }
+  }
+}
