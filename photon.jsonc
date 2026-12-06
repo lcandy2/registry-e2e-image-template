@@ -3,55 +3,41 @@
   "specVersion": 1,
   "compatibilityDate": "2026-10-13",
 
-  "name": "weather-agent",
+  "name": "weather-worker",
   "version": "1.0.0",
-  "title": "Weather Agent",
-  "description": "Texts back the forecast for any city you name.",
-  "icon": "./icon.png",
+  "title": "Weather Worker",
+  "description": "Long-running iMessage weather assistant.",
   "categories": ["weather"],
   "author": { "name": "Alice", "url": "https://github.com/alice" },
   "license": "MIT",
-  "links": { "source": "https://github.com/alice/weather-agent" },
+  "links": { "source": "https://github.com/alice/weather-worker" },
 
   "channels": [
     { "type": "imessage", "lines": ["shared", "dedicated"], "defaultLine": "shared" }
   ],
-  "delivery": { "type": "webhook", "path": "/api/photon", "signature": "standard-webhooks" },
+  "delivery": { "type": "stream" },
 
-  // Photon injects these before the first build.
   "bindings": {
     "PHOTON_PROJECT_ID": "photon.project.id",
     "PHOTON_API_KEY": "photon.project.secret",
-    "PHOTON_WEBHOOK_SECRET": "photon.webhook.secret"
+    "PHOTON_ALLOWED_USERS": "photon.owner.phones"
   },
 
-  // Users fill WEATHER_API_KEY and UNITS during deploy; Photon generates SESSION_SECRET.
   "vars": {
     "WEATHER_API_KEY": {
       "type": "secret",
       "title": "Weather API key",
       "description": "Looks up weather forecasts.",
       "link": "https://example.com/weather-api/keys"
-    },
-    "UNITS": {
-      "type": "enum",
-      "title": "Units",
-      "options": [
-        { "value": "metric", "label": "Celsius" },
-        { "value": "imperial", "label": "Fahrenheit" }
-      ],
-      "default": "metric"
-    },
-    "SESSION_SECRET": {
-      "type": "secret",
-      "title": "Session secret",
-      "generate": { "type": "random" }
     }
   },
 
   "hosts": {
-    "vercel": { "environments": ["production"] },
-    "railway": { "build": { "type": "dockerfile" } }
+    "railway": {
+      "build": { "type": "dockerfile", "path": "Dockerfile" },
+      "volumes": [{ "mountPath": "/data", "sizeMB": 512 }],
+      "restartPolicy": "on-failure"
+    }
   },
-  "selfRun": { "guide": "./README.md#run-it-yourself" }
+  "selfRun": { "guide": "./README.md#run-it-yourself", "envFile": ".env" }
 }

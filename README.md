@@ -1,4 +1,4 @@
-# weather-agent
+# weather-worker
 
 A fixture built from the docs/photon-jsonc.md example in photon-comm/template-registry#2.
 
