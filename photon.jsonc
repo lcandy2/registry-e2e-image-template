@@ -3,18 +3,15 @@
   "specVersion": 1,
   "compatibilityDate": "2026-10-13",
 
-  "name": "weather-worker",
+  "name": "my-image-agent",
   "version": "1.0.0",
-  "title": "Weather Worker",
-  "description": "Long-running iMessage weather assistant.",
-  "categories": ["weather"],
-  "author": { "name": "Alice", "url": "https://github.com/alice" },
+  "title": "My Image Agent",
+  "description": "Deploys an auditable upstream agent image on Railway over iMessage.",
   "license": "MIT",
-  "links": { "source": "https://github.com/alice/weather-worker" },
+  // Optional: omit, point to this template repo, or credit the upstream open-source repo.
+  "links": { "source": "https://github.com/openclaw/openclaw" },
 
-  "channels": [
-    { "type": "imessage", "lines": ["shared", "dedicated"], "defaultLine": "shared" }
-  ],
+  "channels": [{ "type": "imessage", "lines": ["shared", "dedicated"], "defaultLine": "shared" }],
   "delivery": { "type": "stream" },
 
   "bindings": {
@@ -23,20 +20,13 @@
     "PHOTON_ALLOWED_USERS": "photon.owner.phones"
   },
 
-  "vars": {
-    "WEATHER_API_KEY": {
-      "type": "secret",
-      "title": "Weather API key",
-      "description": "Looks up weather forecasts.",
-      "link": "https://example.com/weather-api/keys"
-    }
-  },
-
   "hosts": {
     "railway": {
-      "build": { "type": "dockerfile", "path": "Dockerfile" },
-      "volumes": [{ "mountPath": "/data", "sizeMB": 512 }],
-      "restartPolicy": "on-failure"
+      "build": {
+        "type": "image",
+        "image": "ghcr.io/openclaw/openclaw@sha256:e73f689d663567f0fe3c5a85c54beb3e102dc21f0814bf375e9039ee2d2df51b"
+      },
+      "volumes": [{ "mountPath": "/data", "sizeMB": 512 }]
     }
   },
   "selfRun": { "guide": "./README.md#run-it-yourself", "envFile": ".env" }
