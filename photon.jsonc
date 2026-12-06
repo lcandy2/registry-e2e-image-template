@@ -17,5 +17,5 @@
     "PHOTON_PROJECT_ID": "photon.project.id",
     "PHOTON_API_KEY": "photon.project.secret"
   },
-  "selfRun": { "guide": "./README.md#run-it-yourself", "envFile": ".env" }
+  "selfRun": { "guide": "https://example.com/setup", "envFile": ".env" }
 }
