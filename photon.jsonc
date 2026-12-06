@@ -3,19 +3,41 @@
   "specVersion": 1,
   "compatibilityDate": "2026-10-13",
 
-  "name": "local-notes-agent",
+  "name": "weather-worker",
   "version": "1.0.0",
-  "title": "Local Notes Agent",
-  "description": "Searches and edits local Markdown notes over iMessage.",
+  "title": "Weather Worker",
+  "description": "Long-running iMessage weather assistant.",
+  "categories": ["weather"],
+  "author": { "name": "Alice", "url": "https://github.com/alice" },
   "license": "MIT",
-  "links": { "source": "https://github.com/alice/local-notes-agent" },
+  "links": { "source": "https://github.com/alice/weather-worker" },
 
-  "channels": [{ "type": "imessage" }],
+  "channels": [
+    { "type": "imessage", "lines": ["shared", "dedicated"], "defaultLine": "shared" }
+  ],
   "delivery": { "type": "stream" },
 
   "bindings": {
     "PHOTON_PROJECT_ID": "photon.project.id",
-    "PHOTON_API_KEY": "photon.project.secret"
+    "PHOTON_API_KEY": "photon.project.secret",
+    "PHOTON_ALLOWED_USERS": "photon.owner.phones"
   },
-  "selfRun": { "guide": "https://example.com/setup", "envFile": ".env" }
+
+  "vars": {
+    "WEATHER_API_KEY": {
+      "type": "secret",
+      "title": "Weather API key",
+      "description": "Looks up weather forecasts.",
+      "link": "https://example.com/weather-api/keys"
+    }
+  },
+
+  "hosts": {
+    "railway": {
+      "build": { "type": "dockerfile", "path": "Dockerfile" },
+      "volumes": [{ "mountPath": "/data", "sizeMB": 512 }],
+      "restartPolicy": "on-failure"
+    }
+  },
+  "selfRun": { "guide": "./README.md#run-it-yourself", "envFile": ".env" }
 }
