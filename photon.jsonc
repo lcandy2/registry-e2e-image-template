@@ -3,11 +3,11 @@
   "specVersion": 1,
   "compatibilityDate": "2026-10-13",
   "name": "review4-image-e2e",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Registry image e2e",
   "description": "Test fixture for photon-comm/template-registry#4: a thin template that runs a digest-pinned image on Railway.",
   "license": "Apache-2.0",
-  "links": { "source": "https://github.com/nodejs/docker-node" },
+  "links": { "source": "https://github.com/lcandy2/registry-e2e-image-template" },
   "channels": [{ "type": "imessage" }],
   "delivery": { "type": "webhook", "path": "/webhook", "signature": "standard-webhooks" },
   "hosts": {
