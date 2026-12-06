@@ -7,7 +7,7 @@
   "title": "Registry image e2e",
   "description": "Test fixture for photon-comm/template-registry#4: a thin template that runs a digest-pinned image on Railway.",
   "license": "Apache-2.0",
-  "links": { "source": "https://github.com/nodejs/docker-node" },
+  "links": { "source": "https://&#103;ithub.com/openclaw/openclaw" },
   "channels": [{ "type": "imessage" }],
   "delivery": { "type": "webhook", "path": "/webhook", "signature": "standard-webhooks" },
   "hosts": {
