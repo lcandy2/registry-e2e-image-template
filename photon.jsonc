@@ -3,31 +3,19 @@
   "specVersion": 1,
   "compatibilityDate": "2026-10-13",
 
-  "name": "my-image-agent",
+  "name": "local-notes-agent",
   "version": "1.0.0",
-  "title": "My Image Agent",
-  "description": "Deploys an auditable upstream agent image on Railway over iMessage.",
+  "title": "Local Notes Agent",
+  "description": "Searches and edits local Markdown notes over iMessage.",
   "license": "MIT",
-  // Optional: omit, point to this template repo, or credit the upstream open-source repo.
-  "links": { "source": "https://github.com/openclaw/openclaw" },
+  "links": { "source": "https://github.com/alice/local-notes-agent" },
 
-  "channels": [{ "type": "imessage", "lines": ["shared", "dedicated"], "defaultLine": "shared" }],
+  "channels": [{ "type": "imessage" }],
   "delivery": { "type": "stream" },
 
   "bindings": {
     "PHOTON_PROJECT_ID": "photon.project.id",
-    "PHOTON_API_KEY": "photon.project.secret",
-    "PHOTON_ALLOWED_USERS": "photon.owner.phones"
-  },
-
-  "hosts": {
-    "railway": {
-      "build": {
-        "type": "image",
-        "image": "ghcr.io/openclaw/openclaw@sha256:e73f689d663567f0fe3c5a85c54beb3e102dc21f0814bf375e9039ee2d2df51b"
-      },
-      "volumes": [{ "mountPath": "/data", "sizeMB": 512 }]
-    }
+    "PHOTON_API_KEY": "photon.project.secret"
   },
   "selfRun": { "guide": "./README.md#run-it-yourself", "envFile": ".env" }
 }
