@@ -1,0 +1,33 @@
+{
+  "$schema": "https://photon.codes/schema/template/v1.json",
+  "specVersion": 1,
+  "compatibilityDate": "2026-10-13",
+
+  "name": "my-image-agent",
+  "version": "1.0.0",
+  "title": "My Image Agent",
+  "description": "Deploys a Photon-ready auditable upstream agent image on Railway over iMessage.",
+  "license": "MIT",
+  // Optional: omit, point to this template repo, or credit the upstream open-source repo.
+  "links": { "source": "https://github.com/example/my-photon-agent" },
+
+  "channels": [{ "type": "imessage", "lines": ["shared", "dedicated"], "defaultLine": "shared" }],
+  "delivery": { "type": "stream" },
+
+  "bindings": {
+    "PHOTON_PROJECT_ID": "photon.project.id",
+    "PHOTON_API_KEY": "photon.project.secret",
+    "PHOTON_ALLOWED_USERS": "photon.owner.phones"
+  },
+
+  "hosts": {
+    "railway": {
+      "build": {
+        "type": "image",
+        "image": "ghcr.io/example/my-photon-agent:1.0.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "volumes": [{ "mountPath": "/data", "sizeMB": 512 }]
+    }
+  },
+  "selfRun": { "guide": "./README.md#run-it-yourself", "envFile": ".env" }
+}
