@@ -1,0 +1,94 @@
+name: Release to npm
+
+# Publishes a release to npm as @photon-ai/openclaw. Publishing a GitHub
+# Release runs it; run it by hand with the tag to retry one.
+#
+# BuildSpace's publish-npm block tries npm trusted publishing (OIDC) first and
+# falls back to the organization's NPM_TOKEN. Once a trusted publisher for this
+# workflow is set up on npmjs.com, releases publish without the token and with
+# provenance, with no change here. npm only takes a trusted publisher for a
+# package that exists, so the first version is published by hand by a member of
+# the @photon-ai npm org (see Releasing in the README).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, such as v0.2.2
+        required: true
+        type: string
+      dry-run:
+        description: Pack and check without publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-npm
+  cancel-in-progress: false
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Tag matches the package version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match package.json version $version."
+            exit 1
+          fi
+      - name: Run checks
+        run: |
+          npm ci
+          npm run check
+          if [ -n "$(git status --porcelain -- dist)" ]; then
+            git status --porcelain -- dist
+            echo "::error::dist/ at $TAG does not match its sources."
+            exit 1
+          fi
+      # A prerelease (a version with a hyphen, like 0.2.0-beta.1) goes to the
+      # next dist-tag, so `latest` only ever names a stable release.
+      - name: Pick the dist-tag
+        id: dist-tag
+        run: |
+          case "$TAG" in
+            *-*) echo "tag=next" >> "$GITHUB_OUTPUT" ;;
+            *) echo "tag=latest" >> "$GITHUB_OUTPUT" ;;
+          esac
+      # The block checks the registry for about 30 seconds after publishing (6
+      # reads, 5 seconds apart), and npm can take a few minutes to show a new
+      # version, so a publish that worked can still fail the block, as v0.2.3
+      # did. The next step decides from the registry instead.
+      - id: publish
+        uses: photon-hq/buildspace/.github/blocks/publish-npm@f2b0f40bb808a721d71711a4db59d234d86736a6
+        continue-on-error: true
+        with:
+          node-version: '24'
+          tag: ${{ steps.dist-tag.outputs.tag }}
+          build-command: npm run build
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run || false }}
+          npm-token: ${{ secrets.NPM_TOKEN }}
+      # Passes only for this version published from this commit through trusted
+      # publishing, so a failed publish (or a hand publish) still fails the run.
+      - name: Version is on npm from this tag
+        if: steps.publish.outcome != 'success'
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run || false }}
+          NODE_AUTH_TOKEN: ''
+        run: bash scripts/check-npm-release.sh
